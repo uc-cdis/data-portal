@@ -4,8 +4,8 @@
   "description": "Gen3 Data Portal",
   "main": "index.js",
   "engines": {
-    "node": ">=26",
-    "npm": ">=12"
+    "node": "^24.16.0",
+    "npm": "^11.13.0"
   },
   "dependencies": {
     "@ant-design/icons": "^4.2.2",
@@ -239,18 +239,5 @@
   "homepage": "https://github.com/uc-cdis/data-portal#readme",
   "msw": {
     "workerDirectory": ".storybook/public"
-  },
-  "allowScripts": {
-    "msw@2.15.0": true,
-    "esbuild@0.18.20": true,
-    "@apollo/protobufjs": false,
-    "core-js": false,
-    "core-js-pure": false,
-    "@fortawesome/fontawesome-common-types": false,
-    "@fortawesome/fontawesome-svg-core": false,
-    "@fortawesome/free-brands-svg-icons": false,
-    "@fortawesome/free-solid-svg-icons": false,
-    "@swc/core": false,
-    "fsevents": false
   }
 }
