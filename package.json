@@ -158,15 +158,14 @@
       "strip-ansi": "6.0.1"
     },
     "@upsetjs/venn.js": {
-      "uglify-js": "3.14.3",
+      "uglify-js": "3.14.3"
+    },
+    "strip-ansi@3": {
       "ansi-regex": "3.0.1"
     },
     "has-ansi": {
       "ansi-regex": "3.0.1"
     },
-    "@reactour/utils": "0.3.0",
-    "@reactour/popover": "0.4.1",
-    "@reactour/mask": "0.5.1",
     "body-parser": "^2.4.0",
     "enzyme": {
       "cheerio": "1.0.0-rc.12"
