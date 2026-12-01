@@ -22,7 +22,10 @@ const postNotification = (description: string, type:NotificationType) => {
 
 const extractListNameAndId = (data:any) : ComboboxItem[] => Object.keys(data).map((id) => ({ value: id, label: data[id].name }));
 
-const updateList = async (list: { name: string, items: any[] }, listId: string = undefined) => {
+// Returns the id of the list that was updated/created, or undefined if the request failed.
+// Note: PUT /lists replaces the items of any existing list with the same name, so lists that
+// already exist must be updated via PATCH /lists/{id}, which appends items.
+const updateList = async (list: { name: string, items: any }, listId: string = undefined) : Promise<string | undefined> => {
   try {
     const response = await fetchWithCreds({
       path: listId ? `${userDataLibraryUrl}/lists/${listId}` : `${userDataLibraryUrl}/lists`,
@@ -34,9 +37,12 @@ const updateList = async (list: { name: string, items: any[] }, listId: string =
     });
     switch (response.status) {
     case 200:
-    case 201:
+    case 201: {
       postNotification(listId ? 'List contents have been updated.' : 'List has been created.', 'success');
-      break;
+      if (listId) return listId;
+      const createdLists = response.data?.lists || {};
+      return Object.keys(createdLists).find((id) => createdLists[id].name === list.name);
+    }
     case 401:
       postNotification('Not Authorized. Please log in', 'error');
       break;
@@ -50,6 +56,7 @@ const updateList = async (list: { name: string, items: any[] }, listId: string =
   } catch (error) {
     postNotification('Unknown error. Please try again later.', 'error');
   }
+  return undefined;
 };
 
 /* eslint react/prop-types: 0 */
@@ -74,8 +81,8 @@ const DiscoveryDataLibrary = (props: Props) => {
     setCurrentList({ label: listname, value: listId });
   };
 
-  const saveToList = (listname: string, listId: string = undefined) => {
-    if (selectedResources.length === 0) return;
+  const saveToList = async (listname: string, listId: string = undefined) : Promise<string | undefined> => {
+    if (selectedResources.length === 0) return undefined;
     const items = selectedResources.reduce((acc, resource) => {
       const dataObjects = resource[exportToDataLibrary.dataObjectFieldName];
       const datasetId = resource[exportToDataLibrary.datesetIdFieldName];
@@ -97,12 +104,13 @@ const DiscoveryDataLibrary = (props: Props) => {
     }, {});
 
     try {
-      updateList({
+      return await updateList({
         name: listname,
         items,
       }, listId);
     } catch (err) {
       postNotification('Data Library update failed. Please try again later.', 'error');
+      return undefined;
     }
   };
 
@@ -134,6 +142,7 @@ const DiscoveryDataLibrary = (props: Props) => {
       <Space size='small'>
         <ComboboxWithInput
           items={data}
+          value={currentList?.value}
           onChange={onChangeListSelection}
           placeholder={notLoggedIn ? 'Login to save to a list' : 'Select/create a list to save to'}
           disabled={notLoggedIn}
@@ -142,12 +151,14 @@ const DiscoveryDataLibrary = (props: Props) => {
           loading={loading}
           type='primary'
           disabled={error !== null || loading || currentList === undefined || selectedResources.length === 0 || notLoggedIn}
-          onClick={() => {
-            if (currentList) {
-              saveToList(currentList.label, currentList.value);
-            } else {
-              saveToList(currentList.label);
-              fetchLists();
+          onClick={async () => {
+            const { label, value } = currentList;
+            const savedListId = await saveToList(label, value);
+            // A newly created list has no id until the server assigns one. Refresh the lists and
+            // select the new id so subsequent saves append to it (PATCH) instead of replacing it (PUT).
+            if (!value && savedListId) {
+              await fetchLists();
+              setCurrentList({ label, value: savedListId });
             }
           }}
         > Save to List

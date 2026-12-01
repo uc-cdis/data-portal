@@ -45,17 +45,34 @@ const ComboboxWithInput = ({
   }, [inputValue, items]);
 
   useEffect(() => {
-    if (externalValue !== undefined) {
+    // Only sync non-empty values: a newly created item has no external value yet,
+    // and syncing the empty value would clear the selection of that new item.
+    if (externalValue) {
       setValue(externalValue);
     }
   }, [externalValue]);
 
+  const handleSelect = (newValue, label) => {
+    if (disabled) return;
+    setValue(newValue);
+    externalOnChange?.(label, newValue);
+    setOpen(false);
+  };
+
   const handleKeyDown = (e) => {
     if (disabled) return;
     if (e.key === 'Enter' && inputValue.trim()) {
+      const label = inputValue.trim();
+      // If an item with this label already exists, select it instead of creating a duplicate
+      const existingItem = items.find((item) => item.label === label);
+      if (existingItem) {
+        handleSelect(existingItem.value, existingItem.label);
+        setInputValue('');
+        return;
+      }
       const newItem = {
         value: `item${items.length + 1}`,
-        label: inputValue.trim(),
+        label,
       };
       setItems([...items, newItem]);
       const newValue = newItem.value;
@@ -64,13 +81,6 @@ const ComboboxWithInput = ({
       setInputValue('');
       setOpen(false);
     }
-  };
-
-  const handleSelect = (newValue, label) => {
-    if (disabled) return;
-    setValue(newValue);
-    externalOnChange?.(label, newValue );
-    setOpen(false);
   };
 
   return (
