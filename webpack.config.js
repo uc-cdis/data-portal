@@ -180,7 +180,6 @@ const plugins = [
   new AntdDayjsWebpackPlugin(),
 ];
 
-const allowedHosts = process.env.HOSTNAME ? [process.env.HOSTNAME] : 'auto';
 
 let optimization = {};
 let devtool = false;
@@ -276,7 +275,7 @@ module.exports = {
     port: 9443,
     server: 'https',
     host: 'localhost',
-    allowedHosts,
+    allowedHosts: 'all',
     client: {
       overlay: {
         warnings: false,

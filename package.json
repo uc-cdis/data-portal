@@ -19,7 +19,7 @@
     "@grafana/faro-core": "^2.8.2",
     "@grafana/faro-react": "^2.8.2",
     "@mantine/core": "^6.0.21",
-    "@reactour/tour": "^2.12.0",
+    "@reactour/tour": "^3.8.0",
     "@upsetjs/venn.js": "^1.4.2",
     "antd": "^4.24.10",
     "antd-dayjs-webpack-plugin": "^1.0.6",
