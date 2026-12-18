@@ -173,6 +173,8 @@
       "cheerio": "1.0.0-rc.12"
     },
     "parse5": "^8.1.1",
+    "domutils": "^4.1.0",
+    "css-select": "^7.0.0",
     "uuid": "11.1.1",
     "less": {
       "image-size": "file:./empty-directory"
@@ -220,7 +222,7 @@
       ]
     },
     "transformIgnorePatterns": [
-      "/node_modules/(?!(parse5|entities)/)"
+      "/node_modules/(?!(parse5|entities|domutils|css-select|css-what|dom-serializer|domhandler|domelementtype|nth-check|boolbase)/)"
     ]
   },
   "scripts": {
