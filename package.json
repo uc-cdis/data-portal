@@ -172,6 +172,7 @@
     "enzyme": {
       "cheerio": "1.0.0-rc.12"
     },
+    "parse5": "^8.1.1",
     "uuid": "11.1.1",
     "less": {
       "image-size": "file:./empty-directory"
@@ -209,7 +210,18 @@
     "setupFilesAfterEnv": [
       "mock-local-storage"
     ],
-    "testEnvironment": "jsdom"
+    "testEnvironment": "jsdom",
+    "transform": {
+      "\\.[jt]sx?$": [
+        "babel-jest",
+        {
+          "configFile": "./.babelrc"
+        }
+      ]
+    },
+    "transformIgnorePatterns": [
+      "/node_modules/(?!(parse5|entities)/)"
+    ]
   },
   "scripts": {
     "test": "jest",
