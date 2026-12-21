@@ -354,7 +354,6 @@ const StudyRegistration: React.FunctionComponent<StudyRegistrationProps> = (prop
               <Option value='NIDDK Central Repository'>NIDDK Central Repository</Option>
               <Option value='NIMH Data Archive'>NIMH Data Archive</Option>
               <Option value='OpenNeuro'>OpenNeuro</Option>
-              <Option value='Open Science Framework'>Open Science Framework</Option>
               <Option value='Pennsieve'>Pennsieve</Option>
               <Option value='Protocols.io'>Protocols.io</Option>
               <Option value='Qualitative Data Repository at Syracuse University'>Qualitative Data Repository at Syracuse University</Option>
