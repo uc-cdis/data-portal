@@ -63,11 +63,11 @@ test('renders TeamProjectHeader with edit button when isEditable is true and can
 });
 
 test('renders TeamProjectHeader with team project name from localStorage', () => {
-  const testData = TeamProjectTestData;
+  const mockTestData = TeamProjectTestData;
   // Mock the data response from react-query
   jest.mock('react-query', () => ({
     ...jest.requireActual('react-query'),
-    useQuery: jest.fn(() => testData),
+    useQuery: jest.fn(() => mockTestData),
   }));
 
   Object.defineProperty(window, 'localStorage', {

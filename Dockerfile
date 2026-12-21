@@ -1,7 +1,7 @@
 # To run: docker run -d --name=dataportal -p 80:80 quay.io/cdis/data-portal
 # To check running container: docker exec -it dataportal /bin/bash
 
-FROM quay.io/cdis/nodejs-base:master
+FROM quay.io/cdis/amazonlinux-base:nodejs24-base
 
 ENV REACT_APP_PROJECT_ID=search
 
@@ -44,8 +44,7 @@ RUN COMMIT=`git rev-parse HEAD` && echo "export const portalCommit = \"${COMMIT}
     && VERSION=`git describe --always --tags` && echo "export const portalVersion =\"${VERSION}\";" >>src/versions.js \
     && /bin/rm -rf .git \
     && /bin/rm -rf node_modules
-RUN npm config set unsafe-perm=true \
-    && npm ci \
+RUN npm ci \
     && npm run relay \
     && npm run params
     # see https://stackoverflow.com/questions/48387040/nodejs-recommended-max-old-space-size

@@ -77,27 +77,29 @@ function getCSSVersion() {
 }
 
 const plugins = [
-  new webpack.EnvironmentPlugin(['NODE_ENV']),
+  // webpack 5 fails the build when an EnvironmentPlugin variable is unset, so
+  // these optional variables are defined as `undefined` when they are not set
+  new webpack.DefinePlugin(Object.fromEntries([
+    'APP',
+    'TIER_ACCESS_LEVEL',
+    'TIER_ACCESS_LIMIT',
+    'FENCE_URL',
+    'INDEXD_URL',
+    'USE_INDEXD_AUTHZ',
+    'WORKSPACE_URL',
+    'WTS_URL',
+    'MANIFEST_SERVICE_URL',
+    'MAPBOX_API_TOKEN',
+    'DATADOG_APPLICATION_ID',
+    'DATADOG_CLIENT_TOKEN',
+    'DATA_UPLOAD_BUCKET',
+    'GEN3_BUNDLE',
+  ].map((name) => [
+    `process.env.${name}`,
+    process.env[name] === undefined ? 'undefined' : JSON.stringify(process.env[name]),
+  ]))),
   new webpack.EnvironmentPlugin({ MOCK_STORE: null }),
-  new webpack.EnvironmentPlugin(['APP']),
   new webpack.EnvironmentPlugin({ BASENAME: '/' }),
-  new webpack.EnvironmentPlugin(['LOGOUT_INACTIVE_USERS']),
-  new webpack.EnvironmentPlugin(['WORKSPACE_TIMEOUT_IN_MINUTES']),
-  new webpack.EnvironmentPlugin(['REACT_APP_PROJECT_ID']),
-  new webpack.EnvironmentPlugin(['REACT_APP_DISABLE_SOCKET']),
-  new webpack.EnvironmentPlugin(['TIER_ACCESS_LEVEL']),
-  new webpack.EnvironmentPlugin(['TIER_ACCESS_LIMIT']),
-  new webpack.EnvironmentPlugin(['FENCE_URL']),
-  new webpack.EnvironmentPlugin(['INDEXD_URL']),
-  new webpack.EnvironmentPlugin(['USE_INDEXD_AUTHZ']),
-  new webpack.EnvironmentPlugin(['WORKSPACE_URL']),
-  new webpack.EnvironmentPlugin(['WTS_URL']),
-  new webpack.EnvironmentPlugin(['MANIFEST_SERVICE_URL']),
-  new webpack.EnvironmentPlugin(['MAPBOX_API_TOKEN']),
-  new webpack.EnvironmentPlugin(['DATADOG_APPLICATION_ID']),
-  new webpack.EnvironmentPlugin(['DATADOG_CLIENT_TOKEN']),
-  new webpack.EnvironmentPlugin(['DATA_UPLOAD_BUCKET']),
-  new webpack.EnvironmentPlugin(['GEN3_BUNDLE']),
   new webpack.DefinePlugin({ // <-- key to reducing React's size
     'process.env': {
       NODE_ENV: JSON.stringify(process.env.NODE_ENV || 'dev'),
@@ -162,7 +164,7 @@ const plugins = [
     })()),
     dapURL: DAPTrackingURL,
     hash: true,
-    chunks: ['vendors~bundle', 'bundle'],
+    chunks: ['bundle'],
   }),
   /*
   Can do this kind of thing to deploy multi-page apps in the future ...
@@ -178,7 +180,6 @@ const plugins = [
   new AntdDayjsWebpackPlugin(),
 ];
 
-const allowedHosts = process.env.HOSTNAME ? [process.env.HOSTNAME] : 'auto';
 
 let optimization = {};
 let devtool = false;
@@ -258,7 +259,9 @@ module.exports = {
   mode: process.env.NODE_ENV !== 'dev' && process.env.NODE_ENV !== 'auto' ? 'production' : 'development',
   output: {
     path: __dirname,
-    filename: '[name].js',
+    // entry bundles stay in the root, unnamed (split) chunks go in chunks/
+    filename: (pathData) => (pathData.chunk.name ? '[name].js' : 'chunks/[id].[contenthash:8].js'),
+    chunkFilename: 'chunks/[name].[contenthash:8].js',
     publicPath: basenameWithTrailingSlash,
   },
   optimization,
@@ -272,7 +275,7 @@ module.exports = {
     port: 9443,
     server: 'https',
     host: 'localhost',
-    allowedHosts,
+    allowedHosts: 'all',
     client: {
       overlay: {
         warnings: false,
@@ -333,28 +336,13 @@ module.exports = {
     },
     {
       test: /\.(png|jpg|gif|woff|ttf|eot)$/,
-      loaders: 'url-loader',
-      query: {
-        limit: 8192,
-      },
+      // inline files under 8kb as data URLs, emit the rest as files
+      type: 'asset',
+      parser: { dataUrlCondition: { maxSize: 8192 } },
     },
     {
       test: /\.flow$/,
       loader: 'ignore-loader',
-    },
-    // .mjs parsing needed on webpack 4 for fuse.js
-    {
-      test: /\.mjs$/,
-      include: /node_modules/,
-      type: 'javascript/auto',
-      use: [
-        {
-          loader: 'babel-loader',
-          query: {
-            presets: ['@babel/preset-env'],
-          },
-        },
-      ],
     },
     ],
   },
@@ -365,6 +353,10 @@ module.exports = {
       graphiql: path.resolve('./node_modules/graphiql'),
     },
     extensions: ['.mjs', '.js', '.jsx', '.ts', '.tsx', '.json'],
+    // webpack 5 no longer polyfills node core modules
+    fallback: {
+      querystring: require.resolve('querystring-es3'),
+    },
   },
   plugins,
 };

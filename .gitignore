@@ -3,6 +3,7 @@ src/bundle.js
 src/gqlHelper.js
 bundle.js
 vendors*.js
+chunks/
 workspaceBundle.js
 covid19Bundle.js
 nctBundle.js
