@@ -20,7 +20,7 @@
     "@grafana/faro-react": "^2.8.2",
     "@mantine/core": "^6.0.21",
     "@reactour/tour": "^3.8.0",
-    "@upsetjs/venn.js": "^1.4.2",
+    "@upsetjs/venn.js": "^2.0.0",
     "antd": "^4.24.10",
     "antd-dayjs-webpack-plugin": "^1.0.6",
     "body-scroll-lock": "^4.0.0-beta.0",
